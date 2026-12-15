@@ -318,7 +318,7 @@ async function newTab(profile) {
       renderTabs();
     }
   };
-  fit.fit();
+  fitTab(tab);
   try {
     tab.id = await tauri.invoke('pty_spawn', { profile, token: tab.token, lang: currentLang(), cols: term.cols, rows: term.rows, onEvent: ch });
   } catch (err) {
@@ -505,7 +505,7 @@ function activate(tab) {
     if (searchOpen()) sq.value = tab.search.opts.query;
     syncSearchUi();
   }
-  requestAnimationFrame(() => { tab.fit.fit(); tab.term.focus(); });
+  requestAnimationFrame(() => { fitTab(tab); tab.term.focus(); });
 }
 
 function closeTab(tab) {
@@ -1198,7 +1198,7 @@ async function toggleFullscreen() {
     await w.setFullscreen(!(await w.isFullscreen())).catch(() => {});
   } else if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen?.();
-  setTimeout(() => active?.fit.fit(), 150);
+  setTimeout(() => (active && fitTab(active)), 150);
 }
 
 let zoomToastTimer;
@@ -1220,7 +1220,7 @@ async function applyToAll() {
     }
     t.hl.configure(settings, currentTheme().type === 'light');
   }
-  if (active) requestAnimationFrame(() => active.fit.fit());
+  if (active) requestAnimationFrame(() => fitTab(active));
 }
 
 // ---------- ricerca (Ctrl+Shift+F) ----------
@@ -1960,8 +1960,25 @@ function relabel() {
   renderLeds();
 }
 
+/**
+ * Adatta righe e colonne allo spazio della scheda. Con alcune scale dello schermo (125 %, 150 %…)
+ * l'altezza reale delle righe viene arrotondata per eccesso e l'ultima riga può uscire dal
+ * riquadro: in quel caso si toglie una riga.
+ */
+function fitTab(tab) {
+  tab.fit.fit();
+  const el = tab.term.element;
+  const screen = el?.querySelector('.xterm-screen');
+  if (!screen) return;
+  const cs = getComputedStyle(el);
+  const avail = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  if (screen.getBoundingClientRect().height > avail + 0.5 && tab.term.rows > 1) {
+    tab.term.resize(tab.term.cols, tab.term.rows - 1);
+  }
+}
+
 // ---------- avvio ----------
-new ResizeObserver(() => active?.fit.fit()).observe(termsEl);
+new ResizeObserver(() => (active && fitTab(active))).observe(termsEl);
 applyChrome();
 
 if (tauri) {

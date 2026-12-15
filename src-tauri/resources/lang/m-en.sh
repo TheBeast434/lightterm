@@ -58,7 +58,7 @@ L_XFER_PROGRESS="Progress at the bottom right of the LightTerm window"
 L_WINDOW_SESSIONS="Sessions"
 L_MENU_TITLE="LightTerm · sessions"
 L_CREATE_NOW="Create one now?"
-L_MENU_HELP="number or name = open · a = add · d = delete · c = colour · o = options · p = password · k = copy key · ? = shortcuts · q = quit"
+L_MENU_HELP="number or name = open · a = add · d = delete · c = colour · o = options · e = edit (host, port, user) · p = password · k = copy key · ? = shortcuts · q = quit"
 L_ASK_SESSION="Session"
 L_ASK_DEL_WHICH="Number or name to delete"
 L_ASK_WHICH="Number or name"
@@ -71,6 +71,7 @@ L_HELP="m - LightTerm SSH/Telnet sessions
   m ls                  list the sessions
   m rm <name>           delete session, alias and saved password
   m pass <name>         change or save the password
+  m edit <name>         change host, port and user
   m key <name>          copy the public key to the server (like ssh-copy-id)
   m color <name>        tab colour of the session
   m opts <name>         keepalive, automatic reconnection, compatibility with old devices
@@ -120,6 +121,7 @@ show_keys() {
   h "THE m COMMAND"
   k "m" "numbered session menu"
   k "m add | ls | rm | pass | key" "create, list, delete, password, key"
+  k "m edit <name>" "change host, port and user"
   k "m color | m opts <name>" "tab colour, keepalive/reconnection"
   k "<session name>" "open the session (alias)"
   printf '\n'
@@ -137,3 +139,12 @@ L_KEY_PLINK="Key copy is not available with the legacy client: the saved passwor
 L_ASK_LEGACY_ON="Use the legacy client (PuTTY plink: SSH-1, DSA keys, old ciphers) for this session?"
 L_ASK_LEGACY_OFF="Compatibility with old devices is on (%s): turn it off?"
 L_COMPAT_OFF="Compatibility turned off for %s"
+
+# editing a session
+L_EDIT_TITLE="Edit session %s  (Enter = keep the current value)"
+L_BAD_PORT="The port must be a number"
+L_BAD_VALUE="Empty values, spaces and | are not allowed"
+L_NO_CHANGE="Nothing changed"
+L_EDITED="Session %s updated"
+L_ASK_RECOPY="New user or server: copy the public key again?"
+L_ASK_PASS_TOO="New user or server: change the saved password too?"

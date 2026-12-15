@@ -37,6 +37,7 @@ Dans l'onglet **Linux (BusyBox)** :
 | `m ls` | Liste des sessions |
 | `m rm <nom>` | Supprime la session, son alias et son mot de passe |
 | `m pass <nom>` | Change ou supprime le mot de passe enregistré |
+| `m edit <nom>` | Change l'hôte, le port et l'utilisateur (Entrée garde la valeur actuelle) |
 | `m key <nom>` | Recopie la clé publique sur le serveur |
 | `m color <nom>` | Couleur de l'onglet de la session |
 | `m opts <nom>` | Keepalive, reconnexion automatique et compatibilité avec les équipements anciens |

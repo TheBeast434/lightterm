@@ -57,7 +57,7 @@ L_XFER_PROGRESS="Fortschritt unten rechts im LightTerm-Fenster"
 L_WINDOW_SESSIONS="Sitzungen"
 L_MENU_TITLE="LightTerm · Sitzungen"
 L_CREATE_NOW="Jetzt eine anlegen?"
-L_MENU_HELP="Nummer oder Name = öffnen · a = anlegen · d = löschen · c = Farbe · o = Optionen · p = Passwort · k = Schlüssel kopieren · ? = Tastenkürzel · q = beenden"
+L_MENU_HELP="Nummer oder Name = öffnen · a = anlegen · d = löschen · c = Farbe · o = Optionen · e = bearbeiten (Host, Port, Benutzer) · p = Passwort · k = Schlüssel kopieren · ? = Tastenkürzel · q = beenden"
 L_ASK_SESSION="Sitzung"
 L_ASK_DEL_WHICH="Nummer oder Name zum Löschen"
 L_ASK_WHICH="Nummer oder Name"
@@ -70,6 +70,7 @@ L_HELP="m - SSH/Telnet-Sitzungen von LightTerm
   m ls                  Liste der Sitzungen
   m rm <Name>           löscht Sitzung, Alias und gespeichertes Passwort
   m pass <Name>         Passwort ändern oder speichern
+  m edit <Name>         Host, Port und Benutzer ändern
   m key <Name>          öffentlichen Schlüssel auf den Server kopieren (wie ssh-copy-id)
   m color <Name>        Tabfarbe der Sitzung
   m opts <Name>         Keepalive, automatische Wiederverbindung, Kompatibilität mit alten Geräten
@@ -119,6 +120,7 @@ show_keys() {
   h "DER BEFEHL m"
   k "m" "nummeriertes Sitzungsmenü"
   k "m add | ls | rm | pass | key" "anlegen, auflisten, löschen, Passwort, Schlüssel"
+  k "m edit <Name>" "Host, Port und Benutzer ändern"
   k "m color | m opts <Name>" "Tabfarbe, Keepalive/Wiederverbindung"
   k "<Sitzungsname>" "öffnet die Sitzung (Alias)"
   printf '\n'
@@ -136,3 +138,12 @@ L_KEY_PLINK="Mit dem Legacy-Client ist kein Schlüsselkopieren möglich: Das ges
 L_ASK_LEGACY_ON="Den Legacy-Client (PuTTY plink: SSH-1, DSA-Schlüssel, alte Chiffren) für diese Sitzung verwenden?"
 L_ASK_LEGACY_OFF="Die Kompatibilität mit alten Geräten ist an (%s): ausschalten?"
 L_COMPAT_OFF="Kompatibilität für %s ausgeschaltet"
+
+# editing a session
+L_EDIT_TITLE="Sitzung %s bearbeiten  (Eingabe = aktuellen Wert behalten)"
+L_BAD_PORT="Der Port muss eine Zahl sein"
+L_BAD_VALUE="Leere Werte, Leerzeichen und | sind nicht erlaubt"
+L_NO_CHANGE="Nichts geändert"
+L_EDITED="Sitzung %s aktualisiert"
+L_ASK_RECOPY="Neuer Benutzer oder Server: öffentlichen Schlüssel erneut kopieren?"
+L_ASK_PASS_TOO="Neuer Benutzer oder Server: auch das gespeicherte Passwort ändern?"

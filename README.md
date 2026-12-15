@@ -37,6 +37,7 @@ In the **Linux (BusyBox)** tab:
 | `m ls` | List of the sessions |
 | `m rm <name>` | Deletes the session, its alias and its saved password |
 | `m pass <name>` | Changes or removes the saved password |
+| `m edit <name>` | Changes host, port and user (Enter keeps the current value) |
 | `m key <name>` | Copies the public key to the server again |
 | `m color <name>` | Tab colour of the session |
 | `m opts <name>` | Keepalive, automatic reconnection and compatibility with old devices |

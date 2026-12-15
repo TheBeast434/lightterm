@@ -57,7 +57,7 @@ L_XFER_PROGRESS="Progression en bas à droite de la fenêtre de LightTerm"
 L_WINDOW_SESSIONS="Sessions"
 L_MENU_TITLE="LightTerm · sessions"
 L_CREATE_NOW="En créer une maintenant ?"
-L_MENU_HELP="numéro ou nom = ouvrir · a = ajouter · d = supprimer · c = couleur · o = options · p = mot de passe · k = copier la clé · ? = raccourcis · q = quitter"
+L_MENU_HELP="numéro ou nom = ouvrir · a = ajouter · d = supprimer · c = couleur · o = options · e = modifier (hôte, port, utilisateur) · p = mot de passe · k = copier la clé · ? = raccourcis · q = quitter"
 L_ASK_SESSION="Session"
 L_ASK_DEL_WHICH="Numéro ou nom à supprimer"
 L_ASK_WHICH="Numéro ou nom"
@@ -70,6 +70,7 @@ L_HELP="m - sessions SSH/Telnet de LightTerm
   m ls                  liste des sessions
   m rm <nom>            supprime la session, l'alias et le mot de passe
   m pass <nom>          change ou enregistre le mot de passe
+  m edit <nom>          change l'hôte, le port et l'utilisateur
   m key <nom>           copie la clé publique sur le serveur (comme ssh-copy-id)
   m color <nom>         couleur de l'onglet de la session
   m opts <nom>          keepalive, reconnexion automatique, compatibilité équipements anciens
@@ -119,6 +120,7 @@ show_keys() {
   h "LA COMMANDE m"
   k "m" "menu numéroté des sessions"
   k "m add | ls | rm | pass | key" "créer, lister, supprimer, mot de passe, clé"
+  k "m edit <nom>" "changer hôte, port et utilisateur"
   k "m color | m opts <nom>" "couleur de l'onglet, keepalive/reconnexion"
   k "<nom de session>" "ouvre la session (alias)"
   printf '\n'
@@ -136,3 +138,12 @@ L_KEY_PLINK="La copie de la clé n'est pas disponible avec le client legacy : le
 L_ASK_LEGACY_ON="Utiliser le client legacy (PuTTY plink : SSH-1, clés DSA, anciens chiffrements) pour cette session ?"
 L_ASK_LEGACY_OFF="La compatibilité avec les équipements anciens est active (%s) : la désactiver ?"
 L_COMPAT_OFF="Compatibilité désactivée pour %s"
+
+# editing a session
+L_EDIT_TITLE="Modification de la session %s  (Entrée = garder la valeur actuelle)"
+L_BAD_PORT="Le port doit être un nombre"
+L_BAD_VALUE="Les valeurs vides, les espaces et | ne sont pas acceptés"
+L_NO_CHANGE="Aucune modification"
+L_EDITED="Session %s mise à jour"
+L_ASK_RECOPY="Nouvel utilisateur ou serveur : copier à nouveau la clé publique ?"
+L_ASK_PASS_TOO="Nouvel utilisateur ou serveur : changer aussi le mot de passe enregistré ?"

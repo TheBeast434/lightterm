@@ -38,6 +38,7 @@ Im Tab **Linux (BusyBox)**:
 | `m ls` | Liste der Sitzungen |
 | `m rm <Name>` | Löscht Sitzung, Alias und gespeichertes Passwort |
 | `m pass <Name>` | Ändert oder löscht das gespeicherte Passwort |
+| `m edit <Name>` | Ändert Host, Port und Benutzer (Eingabe behält den aktuellen Wert) |
 | `m key <Name>` | Kopiert den öffentlichen Schlüssel erneut auf den Server |
 | `m color <Name>` | Tabfarbe der Sitzung |
 | `m opts <Name>` | Keepalive, automatische Wiederverbindung und Kompatibilität mit alten Geräten |

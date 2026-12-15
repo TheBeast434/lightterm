@@ -57,7 +57,7 @@ L_XFER_PROGRESS="Progreso abajo a la derecha en la ventana de LightTerm"
 L_WINDOW_SESSIONS="Sesiones"
 L_MENU_TITLE="LightTerm · sesiones"
 L_CREATE_NOW="¿Crear una ahora?"
-L_MENU_HELP="número o nombre = abrir · a = añadir · d = borrar · c = color · o = opciones · p = contraseña · k = copiar clave · ? = atajos · q = salir"
+L_MENU_HELP="número o nombre = abrir · a = añadir · d = borrar · c = color · o = opciones · e = editar (host, puerto, usuario) · p = contraseña · k = copiar clave · ? = atajos · q = salir"
 L_ASK_SESSION="Sesión"
 L_ASK_DEL_WHICH="Número o nombre que borrar"
 L_ASK_WHICH="Número o nombre"
@@ -70,6 +70,7 @@ L_HELP="m - sesiones SSH/Telnet de LightTerm
   m ls                  lista de sesiones
   m rm <nombre>         borra la sesión, el alias y la contraseña guardada
   m pass <nombre>       cambia o guarda la contraseña
+  m edit <nombre>       cambia host, puerto y usuario
   m key <nombre>        copia la clave pública en el servidor (como ssh-copy-id)
   m color <nombre>      color de la pestaña de la sesión
   m opts <nombre>       keepalive, reconexión automática, compatibilidad con equipos antiguos
@@ -119,6 +120,7 @@ show_keys() {
   h "EL COMANDO m"
   k "m" "menú numerado de sesiones"
   k "m add | ls | rm | pass | key" "crear, listar, borrar, contraseña, clave"
+  k "m edit <nombre>" "cambiar host, puerto y usuario"
   k "m color | m opts <nombre>" "color de la pestaña, keepalive/reconexión"
   k "<nombre de sesión>" "abre la sesión (alias)"
   printf '\n'
@@ -136,3 +138,12 @@ L_KEY_PLINK="La copia de la clave no está disponible con el cliente legacy: se 
 L_ASK_LEGACY_ON="¿Usar el cliente legacy (PuTTY plink: SSH-1, claves DSA, cifrados antiguos) para esta sesión?"
 L_ASK_LEGACY_OFF="La compatibilidad con equipos antiguos está activa (%s): ¿desactivarla?"
 L_COMPAT_OFF="Compatibilidad desactivada para %s"
+
+# editing a session
+L_EDIT_TITLE="Edición de la sesión %s  (Intro = mantener el valor actual)"
+L_BAD_PORT="El puerto debe ser un número"
+L_BAD_VALUE="No se admiten valores vacíos, espacios ni |"
+L_NO_CHANGE="Sin cambios"
+L_EDITED="Sesión %s actualizada"
+L_ASK_RECOPY="Nuevo usuario o servidor: ¿volver a copiar la clave pública?"
+L_ASK_PASS_TOO="Nuevo usuario o servidor: ¿cambiar también la contraseña guardada?"

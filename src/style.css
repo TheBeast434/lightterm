@@ -130,9 +130,12 @@ button {
 .hint { padding: 6px 10px; font-size: 11px; opacity: 0.6; }
 
 #terms { position: relative; flex: 1; min-height: 0; }
-.term { position: absolute; inset: 0; padding: 6px 0 0 8px; display: none; }
+.term { position: absolute; inset: 0; display: none; }
 .term.visible { display: block; }
-.term .xterm { height: 100%; }
+/* il margine sta sull'elemento del terminale, non sul contenitore: il calcolo di righe e colonne
+   (FitAddon) lo sottrae solo qui; sul contenitore contava come spazio utile e l'ultima riga
+   poteva finire tagliata */
+.term .xterm { height: 100%; padding: 6px 0 0 8px; }
 .xterm-viewport { scrollbar-width: thin; }
 
 /* ---- impostazioni ---- */

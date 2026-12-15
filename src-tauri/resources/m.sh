@@ -6,6 +6,7 @@
 #   m ls              lists the sessions
 #   m rm <name>       deletes session, alias and saved password
 #   m pass <name>     changes/saves the password
+#   m edit <name>     changes host, port and user of the session
 #   m key <name>      (re)copies the public key to the server (like ssh-copy-id)
 #   m color <name>    changes the session's tab colour
 #   m opts <name>     default keepalive and automatic reconnection
@@ -474,6 +475,33 @@ remove() {
   okf "$L_DELETED" "$S_NAME"
 }
 
+# changes host, port and user (Enter keeps the current value)
+edit_session() {
+  if ! load "$1"; then errf "$L_NOT_FOUND" "$1"; return 1; fi
+  sayf "${B}$L_EDIT_TITLE${N}" "$S_NAME"
+  ask "$L_ASK_HOST" "$S_HOST"; h=$REPLY
+  while :; do
+    ask "$L_ASK_PORT" "$S_PORT"; po=$REPLY
+    case "$po" in ''|*[!0-9]*) err "$L_BAD_PORT" ;; *) break ;; esac
+  done
+  ask "$L_ASK_USER" "$S_USER"; u=$REPLY
+  case "$h$u" in *'|'*|*' '*) err "$L_BAD_VALUE"; return 1 ;; esac
+  [ -n "$h" ] || { err "$L_BAD_VALUE"; return 1; }
+  if [ "$h" = "$S_HOST" ] && [ "$po" = "$S_PORT" ] && [ "$u" = "$S_USER" ]; then ok "$L_NO_CHANGE"; return 0; fi
+  set_field "$S_NAME" 3 "$h"
+  set_field "$S_NAME" 4 "$po"
+  set_field "$S_NAME" 5 "$u"
+  okf "$L_EDITED" "$S_NAME"
+  # another user or server: the saved password or the copied key may no longer be valid
+  if [ "$u" != "$S_USER" ] || [ "$h" != "$S_HOST" ]; then
+    if [ "$S_AUTH" = key ] && [ "$S_PROTO" = ssh ] && [ -z "$PLINK" ]; then
+      if yes_no "$L_ASK_RECOPY" y; then load "$S_NAME" && copy_key && set_auth "$S_NAME" key; fi
+    elif yes_no "$L_ASK_PASS_TOO" y; then
+      change_pass "$S_NAME"
+    fi
+  fi
+}
+
 change_pass() {
   if ! load "$1"; then errf "$L_NOT_FOUND" "$1"; return 1; fi
   printf "$L_ASK_NEWPASS" "$S_NAME"
@@ -527,6 +555,7 @@ menu() {
     a|A) add ;;
     d|D) ask "$L_ASK_DEL_WHICH" ""; [ -n "$REPLY" ] && remove "$REPLY" ;;
     p|P) ask "$L_ASK_WHICH" ""; [ -n "$REPLY" ] && change_pass "$REPLY" ;;
+    e|E|u|U) ask "$L_ASK_WHICH" ""; [ -n "$REPLY" ] && edit_session "$REPLY" ;;
     k|K) ask "$L_ASK_WHICH" ""; load "$REPLY" && copy_key && set_auth "$S_NAME" key ;;
     c|C) ask "$L_ASK_WHICH" ""; [ -n "$REPLY" ] && change_color "$REPLY" ;;
     o|O) ask "$L_ASK_WHICH" ""; [ -n "$REPLY" ] && change_opts "$REPLY" ;;
@@ -543,6 +572,7 @@ case "$1" in
   ls|list) list ;;
   rm|del) [ -n "$2" ] && remove "$2" || usage rm ;;
   pass) [ -n "$2" ] && change_pass "$2" || usage pass ;;
+  edit|user|modifica) [ -n "$2" ] && edit_session "$2" || usage edit ;;
   color|colour|colore) [ -n "$2" ] && change_color "$2" || usage color ;;
   opts|opzioni|options) [ -n "$2" ] && change_opts "$2" || usage opts ;;
   keys|tasti|shortcuts|scorciatoie) show_keys ;;

@@ -37,6 +37,7 @@ Nella scheda **Linux (BusyBox)**:
 | `m ls` | Elenco delle sessioni |
 | `m rm <nome>` | Elimina la sessione, l'alias e la password salvata |
 | `m pass <nome>` | Cambia o elimina la password salvata |
+| `m edit <nome>` | Cambia host, porta e utente (Invio mantiene il valore attuale) |
 | `m key <nome>` | Copia di nuovo la chiave pubblica sul server |
 | `m color <nome>` | Colore della scheda della sessione |
 | `m opts <nome>` | Keepalive, riconnessione automatica e compatibilità con apparati vecchi |

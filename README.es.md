@@ -37,6 +37,7 @@ En la pestaña **Linux (BusyBox)**:
 | `m ls` | Lista de sesiones |
 | `m rm <nombre>` | Borra la sesión, su alias y su contraseña guardada |
 | `m pass <nombre>` | Cambia o borra la contraseña guardada |
+| `m edit <nombre>` | Cambia host, puerto y usuario (Intro mantiene el valor actual) |
 | `m key <nombre>` | Vuelve a copiar la clave pública en el servidor |
 | `m color <nombre>` | Color de la pestaña de la sesión |
 | `m opts <nombre>` | Keepalive, reconexión automática y compatibilidad con equipos antiguos |

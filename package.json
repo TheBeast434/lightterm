@@ -1,6 +1,6 @@
 {
   "name": "lightterm",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Terminale leggero per Windows 11 con Linux embedded (BusyBox), SSH e evidenziazione parole chiave",
   "scripts": {
     "dev": "vite",

@@ -57,7 +57,7 @@ L_XFER_PROGRESS="Avanzamento in basso a destra nella finestra di LightTerm"
 L_WINDOW_SESSIONS="Sessioni"
 L_MENU_TITLE="LightTerm · sessioni"
 L_CREATE_NOW="Crearne una adesso?"
-L_MENU_HELP="numero o nome = apri · a = aggiungi · d = elimina · c = colore · o = opzioni · p = password · k = copia chiave · ? = scorciatoie · q = esci"
+L_MENU_HELP="numero o nome = apri · a = aggiungi · d = elimina · c = colore · o = opzioni · e = modifica (host, porta, utente) · p = password · k = copia chiave · ? = scorciatoie · q = esci"
 L_ASK_SESSION="Sessione"
 L_ASK_DEL_WHICH="Numero o nome da eliminare"
 L_ASK_WHICH="Numero o nome"
@@ -70,6 +70,7 @@ L_HELP="m - sessioni SSH/Telnet di LightTerm
   m ls                  elenco delle sessioni
   m rm <nome>           elimina sessione, alias e password salvata
   m pass <nome>         cambia o salva la password
+  m edit <nome>         cambia host, porta e utente
   m key <nome>          copia la chiave pubblica sul server (come ssh-copy-id)
   m color <nome>        colore della scheda della sessione
   m opts <nome>         keepalive, riconnessione automatica, compatibilità con apparati vecchi
@@ -119,6 +120,7 @@ show_keys() {
   h "COMANDO m"
   k "m" "menu numerato delle sessioni"
   k "m add | ls | rm | pass | key" "crea, elenca, elimina, password, chiave"
+  k "m edit <nome>" "cambia host, porta e utente"
   k "m color | m opts <nome>" "colore della scheda, keepalive/riconnessione"
   k "<nome sessione>" "apre la sessione (alias)"
   printf '\n'
@@ -136,3 +138,12 @@ L_KEY_PLINK="La copia della chiave non è disponibile con il client legacy: si u
 L_ASK_LEGACY_ON="Usare il client legacy (PuTTY plink: SSH-1, chiavi DSA, cifrari vecchi) per questa sessione?"
 L_ASK_LEGACY_OFF="La compatibilità con apparati vecchi è attiva (%s): disattivarla?"
 L_COMPAT_OFF="Compatibilità disattivata per %s"
+
+# editing a session
+L_EDIT_TITLE="Modifica della sessione %s  (Invio = mantieni il valore attuale)"
+L_BAD_PORT="La porta deve essere un numero"
+L_BAD_VALUE="Non sono ammessi valori vuoti, spazi e |"
+L_NO_CHANGE="Nessuna modifica"
+L_EDITED="Sessione %s aggiornata"
+L_ASK_RECOPY="Nuovo utente o server: copiare di nuovo la chiave pubblica?"
+L_ASK_PASS_TOO="Nuovo utente o server: cambiare anche la password salvata?"
