@@ -1,10 +1,16 @@
 mod applog;
 mod log;
+mod mcp;
 mod portable;
 mod pty;
 mod vault;
 mod transfer;
 mod vscode;
+
+/// `LightTerm.exe --mcp`: ponte stdio verso il server MCP del LightTerm in esecuzione.
+pub fn mcp_stdio() -> i32 {
+    mcp::stdio_bridge()
+}
 
 pub fn run() {
     applog::install_panic_hook();
@@ -15,6 +21,7 @@ pub fn run() {
         .manage(log::LogState::default())
         .manage(transfer::TransferState::default())
         .manage(pty::PtyState::default())
+        .manage(mcp::McpState::default())
         .setup(|app| {
             // Finestra creata qui per salvare i dati della WebView accanto all'exe (portable)
             tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::default())
@@ -56,7 +63,11 @@ pub fn run() {
             transfer::download_dir,
             transfer::unique_path,
             transfer::path_is_dir,
-            transfer::local_info
+            transfer::local_info,
+            mcp::mcp_configure,
+            mcp::mcp_info,
+            mcp::mcp_new_token,
+            mcp::mcp_tabs_meta
         ])
         .run(tauri::generate_context!())
         .expect("errore all'avvio di LightTerm");

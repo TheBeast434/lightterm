@@ -188,6 +188,7 @@ pub fn pty_spawn(
         .lock()
         .unwrap()
         .insert(id, Session { master: pair.master, writer, killer });
+    crate::mcp::tab_opened(id, &profile.name, cols, rows);
 
     // Lettura output: decodifica UTF-8 gestendo i caratteri spezzati tra due letture.
     let out = on_event.clone();
@@ -205,12 +206,14 @@ pub fn pty_spawn(
                         Err(_) => {
                             let s = String::from_utf8_lossy(&pending).into_owned();
                             pending.clear();
+                            crate::mcp::tab_output(id, &s);
                             let _ = out.send(PtyEvent::Output(s));
                             continue;
                         }
                     };
                     if valid > 0 {
                         let s = String::from_utf8(pending.drain(..valid).collect()).unwrap_or_default();
+                        crate::mcp::tab_output(id, &s);
                         if out.send(PtyEvent::Output(s)).is_err() {
                             break;
                         }
@@ -227,6 +230,7 @@ pub fn pty_spawn(
         let code = child.wait().ok().map(|s| s.exit_code());
         std::thread::sleep(std::time::Duration::from_millis(150));
         sessions.lock().unwrap().remove(&id);
+        crate::mcp::tab_exited(id);
         if let Some(t) = token {
             let _ = std::fs::remove_file(state_file(&t));
         }
@@ -262,18 +266,26 @@ pub fn clear_states() {
     let _ = std::fs::remove_dir_all(crate::portable::data_dir().join("run"));
 }
 
+impl PtyState {
+    /// Scrive nel terminale come se fosse la tastiera (usato anche dal server MCP).
+    pub fn write(&self, id: u32, data: &[u8]) -> Result<(), String> {
+        let mut map = self.sessions.lock().unwrap();
+        let s = map.get_mut(&id).ok_or("session closed")?;
+        s.writer.write_all(data).map_err(|e| e.to_string())?;
+        s.writer.flush().map_err(|e| e.to_string())
+    }
+}
+
 #[tauri::command]
 pub fn pty_write(state: State<'_, PtyState>, id: u32, data: String) -> Result<(), String> {
-    let mut map = state.sessions.lock().unwrap();
-    let s = map.get_mut(&id).ok_or("session closed")?;
-    s.writer.write_all(data.as_bytes()).map_err(|e| e.to_string())?;
-    s.writer.flush().map_err(|e| e.to_string())
+    state.write(id, data.as_bytes())
 }
 
 #[tauri::command]
 pub fn pty_resize(state: State<'_, PtyState>, id: u32, cols: u16, rows: u16) -> Result<(), String> {
     let map = state.sessions.lock().unwrap();
     if let Some(s) = map.get(&id) {
+        crate::mcp::tab_resized(id, cols, rows);
         s.master
             .resize(PtySize { rows: rows.max(2), cols: cols.max(2), pixel_width: 0, pixel_height: 0 })
             .map_err(|e| e.to_string())?;
@@ -286,4 +298,5 @@ pub fn pty_kill(state: State<'_, PtyState>, id: u32) {
     if let Some(mut s) = state.sessions.lock().unwrap().remove(&id) {
         let _ = s.killer.kill();
     }
+    crate::mcp::tab_closed(id);
 }

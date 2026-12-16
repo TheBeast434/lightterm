@@ -156,6 +156,42 @@ Impostazioni → *Lingua*: **Automatica** segue la lingua di Windows (inglese se
 oppure si sceglie English, Italiano, Français, Español, Deutsch. L'interfaccia cambia subito; il comando
 `m` usa la nuova lingua nelle nuove schede.
 
+## Assistenti AI (MCP)
+
+LightTerm contiene un piccolo server [MCP](https://modelcontextprotocol.io) locale: Claude, Codex,
+Cursor, VS Code, Gemini CLI e qualsiasi altro client MCP possono vedere le schede e, se lo consenti, lavorarci.
+È **spento per impostazione predefinita**: si accende in **Impostazioni → Assistenti AI (MCP)**.
+
+| Accesso | Strumenti |
+|---|---|
+| **Solo lettura** | `list_tabs` (schede, titoli, sessione di `m`, scheda attiva), `read_tab` (output recente come testo), `list_sessions` (sessioni salvate, mai le password) |
+| **Completo** | in più `send_input` (scrive in una scheda e restituisce l'output che segue, anche tasti come `ctrl_c`) e `open_tab` (shell o sessione salvata) |
+
+**Configurazione.** Tutti i client MCP avviano `LightTerm.exe --mcp`; cambia solo dove va scritto.
+Nelle impostazioni scegli il tuo client e premi **Copia configurazione**:
+
+| Client | Dove |
+|---|---|
+| Claude Code | `claude mcp add --scope user lightterm -- "C:\percorso\LightTerm.exe" --mcp` |
+| Codex | `codex mcp add lightterm -- "C:\percorso\LightTerm.exe" --mcp` |
+| Claude Desktop | `%APPDATA%\Claude\claude_desktop_config.json` |
+| Cursor | `%USERPROFILE%\.cursor\mcp.json` |
+| VS Code (Copilot) | `%USERPROFILE%\.copilot\mcp-config.json` (con `"type": "stdio"`) |
+| Gemini CLI | `%USERPROFILE%\.gemini\settings.json` |
+| Altri (stdio) | `{ "mcpServers": { "lightterm": { "command": "C:\\percorso\\LightTerm.exe", "args": ["--mcp"] } } }` |
+| Altri (HTTP) | `http://127.0.0.1:47823/mcp` con l'intestazione `Authorization: Bearer <token>` |
+
+`LightTerm.exe --mcp` non apre finestre: inoltra i messaggi del client al LightTerm già aperto, leggendo
+porta e token da `LightTerm-data\mcp.json`, quindi non c'è nessun token da copiare.
+
+**Sicurezza.**
+- Ascolta solo su `127.0.0.1`, vuole un token segreto (rigenerabile con **Nuovo token**) e rifiuta le
+  richieste delle pagine web (controlli su `Origin` e `Host`)
+- Il portachiavi delle password non è mai raggiungibile: nessuno strumento lo legge
+- Tutto quello che l'assistente scrive compare nella scheda, come se lo scrivessi tu, con un avviso
+- In modalità **Completo** l'assistente può fare tutto quello che puoi fare tu in quella sessione: sui
+  sistemi di produzione usa **Solo lettura**
+
 ## Scorciatoie
 
 | Tasti | Azione |

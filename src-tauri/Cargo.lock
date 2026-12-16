@@ -1903,6 +1903,7 @@ name = "lightterm"
 version = "0.4.1"
 dependencies = [
  "dunce",
+ "getrandom 0.3.4",
  "portable-pty",
  "serde",
  "serde_json",

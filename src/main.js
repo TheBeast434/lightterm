@@ -21,7 +21,8 @@ if (isTauri) {
   const dialog = await import('@tauri-apps/plugin-dialog');
   const win = await import('@tauri-apps/api/window');
   const wv = await import('@tauri-apps/api/webview');
-  tauri = { invoke: core.invoke, Channel: core.Channel, writeText: clip.writeText, readText: clip.readText, openDialog: dialog.open, appWindow: win.getCurrentWindow(), webview: wv.getCurrentWebview() };
+  const ev = await import('@tauri-apps/api/event');
+  tauri = { listen: ev.listen, invoke: core.invoke, Channel: core.Channel, writeText: clip.writeText, readText: clip.readText, openDialog: dialog.open, appWindow: win.getCurrentWindow(), webview: wv.getCurrentWebview() };
 }
 
 // ---------- niente menu e scorciatoie del browser (Indietro, Aggiorna, Stampa…) ----------
@@ -321,6 +322,7 @@ async function newTab(profile) {
   fitTab(tab);
   try {
     tab.id = await tauri.invoke('pty_spawn', { profile, token: tab.token, lang: currentLang(), cols: term.cols, rows: term.rows, onEvent: ch });
+    syncMcpTabs();
   } catch (err) {
     appLog(`Avvio scheda "${profile?.name}" non riuscito: ${err}`);
     term.writeln(`\x1b[31m${tr('term.startFailed', { name: profile?.name, error: err })}\x1b[0m`);
@@ -512,7 +514,7 @@ function closeTab(tab) {
   const i = tabs.indexOf(tab);
   if (i < 0) return;
   if (tab.rec) stopRecording(tab, tr('rec.tabClosed'));
-  if (tauri && tab.alive && tab.id) tauri.invoke('pty_kill', { id: tab.id }).catch(() => {});
+  if (tauri && tab.id) tauri.invoke('pty_kill', { id: tab.id }).catch(() => {}); // anche a processo finito: libera l'output tenuto per MCP
   tab.search.dispose();
   for (const x of xferQueue) if (x.tab === tab) x.tab = null;
   tab.term.dispose();
@@ -1130,6 +1132,7 @@ let ignoreTabClickUntil = 0;
 let lastTabClick = { t: null, time: 0 };
 
 function renderTabs() {
+  syncMcpTabs();
   document.body.classList.toggle('recording', !!active?.rec);
   tabsEl.innerHTML = '';
   for (const t of tabs) {
@@ -1663,6 +1666,10 @@ function openSettings() {
   $('#s-activity').checked = settings.activityDot;
   $('#s-paste-confirm').checked = settings.pasteConfirm;
   $('#s-scrollback').value = settings.scrollback;
+  $('#s-mcp-mode').value = settings.mcp.mode;
+  $('#s-mcp-port').value = settings.mcp.port;
+  $('#s-mcp-client').value = settings.mcp.client || 'claude-code';
+  renderMcpStatus();
   renderSavedSessions();
   renderAbout();
   $('#s-hl').checked = settings.highlight.enabled;
@@ -1705,6 +1712,8 @@ function readSettingsForm() {
   settings.lang = $('#s-lang').value;
   settings.scrollback = Math.min(1_000_000, Math.max(1000, Number($('#s-scrollback').value) || DEFAULTS.scrollback));
   settings.defaultProfile = $('#s-profile').value;
+  settings.mcp.mode = $('#s-mcp-mode').value;
+  settings.mcp.port = Math.min(65535, Math.max(1024, Number($('#s-mcp-port').value) || DEFAULTS.mcp.port));
   settings.transfer.dir = $('#s-xferdir').value.trim();
   settings.log.dir = $('#s-logdir').value.trim();
   settings.log.format = $('#s-logformat').value;
@@ -1737,6 +1746,7 @@ $('#s-save').onclick = (e) => {
   dlg.close();
   if (currentLang() !== setLang(settings.lang)) relabel();
   applyToAll();
+  mcpApply();
 };
 $('#s-reset').onclick = (e) => {
   e.preventDefault();
@@ -1745,8 +1755,100 @@ $('#s-reset').onclick = (e) => {
   saveSettings(settings);
   dlg.close();
   applyToAll();
+  mcpApply();
 };
 $('#s-cancel').onclick = (e) => { e.preventDefault(); dlg.close(); active?.term.focus(); };
+
+// ---------- server MCP per gli assistenti AI (Claude, Claude Code, VS Code…) ----------
+let mcpInfo = null;
+
+/** Accende/spegne il server MCP del backend secondo le impostazioni. */
+async function mcpApply() {
+  if (!tauri) return;
+  try {
+    mcpInfo = await tauri.invoke('mcp_configure', { mode: settings.mcp.mode, port: settings.mcp.port });
+    if (mcpInfo.error) toast(tr('set.mcpError', { error: mcpInfo.error }));
+    appLog(`MCP: ${mcpInfo.mode}${mcpInfo.running ? ` su ${mcpInfo.url}` : ''}${mcpInfo.error ? ` · errore: ${mcpInfo.error}` : ''}`);
+  } catch (e) { appLog(`MCP: ${e}`); }
+  syncMcpTabs();
+}
+
+/** Titoli delle schede come li vedi tu, così l'assistente sa di quale parli. */
+function syncMcpTabs() {
+  if (!tauri || settings.mcp.mode === 'off') return;
+  const list = tabs.filter((t) => t.id).map((t) => ({ id: t.id, title: tabLabel(t) || '', session: t.sessionName || null, active: t === active }));
+  tauri.invoke('mcp_tabs_meta', { tabs: list }).catch(() => {});
+}
+
+async function renderMcpStatus() {
+  if (tauri) { try { mcpInfo = await tauri.invoke('mcp_info'); } catch { /* resta l'ultimo */ } }
+  const el = $('#mcp-status');
+  el.textContent = !mcpInfo || mcpInfo.mode === 'off' ? tr('set.mcpStatusOff')
+    : mcpInfo.running ? tr('set.mcpStatusOn', { url: mcpInfo.url }) : tr('set.mcpError', { error: mcpInfo.error || '?' });
+  renderMcpSnippet();
+}
+
+/**
+ * Configurazione pronta per ogni client MCP. Tutti avviano "LightTerm.exe --mcp" (stdio standard),
+ * cambia solo dove e in che formato va scritto; "http" è per i client che si collegano a un URL.
+ */
+function mcpSnippet(client, reveal) {
+  const exe = mcpInfo?.exe || 'C:\\path\\LightTerm.exe';
+  const json = (o) => JSON.stringify(o, null, 2);
+  const std = { command: exe, args: ['--mcp'] };
+  const file = (f) => tr('set.mcpWhereFile', { file: f });
+  switch (client) {
+    case 'claude-code': return { where: tr('set.mcpWhereRun'), text: `claude mcp add --scope user lightterm -- "${exe}" --mcp` };
+    case 'claude-desktop': return { where: file('%APPDATA%\\Claude\\claude_desktop_config.json'), text: json({ mcpServers: { lightterm: std } }) };
+    case 'codex': return { where: tr('set.mcpWhereRun'), text: `codex mcp add lightterm -- "${exe}" --mcp` };
+    case 'cursor': return { where: file('%USERPROFILE%\\.cursor\\mcp.json'), text: json({ mcpServers: { lightterm: std } }) };
+    case 'vscode': return { where: file('%USERPROFILE%\\.copilot\\mcp-config.json'), text: json({ mcpServers: { lightterm: { type: 'stdio', ...std, tools: ['*'] } } }) };
+    case 'gemini': return { where: file('%USERPROFILE%\\.gemini\\settings.json'), text: json({ mcpServers: { lightterm: std } }) };
+    case 'http': {
+      const token = mcpInfo?.token ? (reveal ? mcpInfo.token : '••••••••') : '<token>';
+      return { where: tr('set.mcpWhereHttp'), text: json({ lightterm: { type: 'http', url: mcpInfo?.url || 'http://127.0.0.1:47823/mcp', headers: { Authorization: `Bearer ${token}` } } }) };
+    }
+    default: return { where: tr('set.mcpWhereStdio'), text: json({ mcpServers: { lightterm: std } }) };
+  }
+}
+
+function renderMcpSnippet() {
+  const s = mcpSnippet($('#s-mcp-client').value, false);
+  $('#mcp-where').textContent = s.where;
+  $('#mcp-snippet').textContent = s.text;
+}
+$('#s-mcp-client').onchange = () => { settings.mcp.client = $('#s-mcp-client').value; saveSettings(settings); renderMcpSnippet(); };
+$('#s-mcp-copy').onclick = () => {
+  copyText(mcpSnippet($('#s-mcp-client').value, true).text);
+  toast(tr('set.mcpCopied'));
+};
+$('#s-mcp-token').onclick = async () => {
+  if (!tauri || !confirm(tr('set.mcpNewTokenAsk'))) return;
+  mcpInfo = await tauri.invoke('mcp_new_token');
+  renderMcpSnippet();
+  toast(tr('set.mcpTokenDone'));
+};
+
+if (tauri) {
+  // l'assistente chiede una nuova scheda: profilo (linux, powershell…) o sessione salvata di m
+  tauri.listen('mcp-open-tab', async ({ payload }) => {
+    const want = String(payload || '');
+    const p = !want ? undefined
+      : profiles.find((x) => x.id === want || x.id === `session:${want}`) || profiles.find((x) => x.name.toLowerCase() === want.toLowerCase());
+    if (want && !p) return; // il backend risponde "scheda non aperta"
+    const tab = await newTab(p);
+    if (tab) activate(tab);
+  });
+  // avviso visibile quando l'assistente scrive in una scheda (al massimo uno ogni 10 s per scheda)
+  const lastMcpToast = new Map();
+  tauri.listen('mcp-input', ({ payload }) => {
+    const t = tabs.find((x) => x.id === payload);
+    if (!t) return;
+    t.mcpAt = Date.now();
+    if (Date.now() - (lastMcpToast.get(t.id) || 0) > 10_000) toast(tr('tab.mcpInput', { name: tabLabel(t) }));
+    lastMcpToast.set(t.id, Date.now());
+  });
+}
 
 // ---------- selettore temi (come "Tema colore" di VS Code) ----------
 const picker = $('#picker');
@@ -1986,6 +2088,7 @@ if (tauri) {
   try { logDefaultDir = await tauri.invoke('log_default_dir'); } catch { /* resta il valore di riserva */ }
   try { downloadDefault = await tauri.invoke('download_dir'); } catch { /* valore di riserva */ }
   try { computerName = (await tauri.invoke('app_info')).computer || 'PC'; } catch { /* PC */ }
+  if (settings.mcp.mode !== 'off') await mcpApply();
 }
 if (!profiles.length) profiles = [{ id: 'demo', name: 'Demo', kind: 'shell' }];
 renderProfileMenu();
