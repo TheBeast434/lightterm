@@ -178,11 +178,30 @@ pub fn session_set_opts(name: String, ka: Option<bool>, ar: Option<bool>) -> Res
     std::fs::rename(&tmp, &file).map_err(|e| e.to_string())
 }
 
-#[tauri::command]
-pub fn vault_set(name: String, secret: String) -> Result<(), String> { set(&name, &secret) }
+/// `tab`: la scheda da cui arriva la richiesta (sequenze OSC 7777 di `m`), assente per le
+/// azioni fatte da te nelle impostazioni. Se un assistente AI ha scritto in quella scheda il
+/// portachiavi non risponde: conoscendo il token della scheda potrebbe farsi dare le password.
+fn check_tab(tab: Option<u32>) -> Result<(), String> {
+    match tab {
+        Some(id) if crate::mcp::ai_typed(id) => Err("ai-typed".into()),
+        _ => Ok(()),
+    }
+}
 
 #[tauri::command]
-pub fn vault_get(name: String) -> Result<Option<String>, String> { get(&name) }
+pub fn vault_set(name: String, secret: String, tab: Option<u32>) -> Result<(), String> {
+    check_tab(tab)?;
+    set(&name, &secret)
+}
 
 #[tauri::command]
-pub fn vault_delete(name: String) -> Result<(), String> { delete(&name) }
+pub fn vault_get(name: String, tab: Option<u32>) -> Result<Option<String>, String> {
+    check_tab(tab)?;
+    get(&name)
+}
+
+#[tauri::command]
+pub fn vault_delete(name: String, tab: Option<u32>) -> Result<(), String> {
+    check_tab(tab)?;
+    delete(&name)
+}
