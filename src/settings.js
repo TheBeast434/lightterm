@@ -26,6 +26,8 @@ export const DEFAULTS = {
   ctrlNNewTab: true, // Ctrl+N = nuova scheda
   defaultProfile: 'linux',
   transfer: { dir: '' }, // vuoto = cartella Download di Windows
+  // server MCP locale per gli assistenti AI: 'off' | 'read' (solo lettura) | 'full' (anche scrittura nelle schede)
+  mcp: { mode: 'off', port: 47823 },
   log: {
     dir: '', // vuoto = Documenti\LightTerm\Log
     format: 'text', // 'text' = come a schermo, 'raw' = con codici colore ANSI

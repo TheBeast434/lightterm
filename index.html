@@ -164,6 +164,28 @@
         </fieldset>
 
         <fieldset>
+          <legend data-i18n="set.mcp"></legend>
+          <div class="row">
+            <label><span data-i18n="set.mcpMode"></span>
+              <select id="s-mcp-mode">
+                <option value="off" data-i18n="set.mcpOff"></option>
+                <option value="read" data-i18n="set.mcpRead"></option>
+                <option value="full" data-i18n="set.mcpFull"></option>
+              </select>
+            </label>
+            <label><span data-i18n="set.mcpPort"></span> <input id="s-mcp-port" type="number" min="1024" max="65535"></label>
+          </div>
+          <p class="hint" id="mcp-status"></p>
+          <div class="row btns">
+            <button type="button" id="s-mcp-code" data-i18n="set.mcpCopyCode"></button>
+            <button type="button" id="s-mcp-desktop" data-i18n="set.mcpCopyDesktop"></button>
+            <button type="button" id="s-mcp-http" data-i18n="set.mcpCopyHttp"></button>
+            <button type="button" id="s-mcp-token" data-i18n="set.mcpNewToken"></button>
+          </div>
+          <p class="hint" data-i18n="set.mcpHint"></p>
+        </fieldset>
+
+        <fieldset>
           <legend><span data-i18n="set.rec"></span>  <span class="kbd">Ctrl+Shift+L</span></legend>
           <label><span data-i18n="set.recDir"></span>
             <input id="s-logdir" spellcheck="false">

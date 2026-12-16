@@ -155,6 +155,35 @@ Settings → *Language*: **Automatic** follows the Windows language (English if 
 five), or pick English, Italiano, Français, Español, Deutsch. The interface changes at once; the `m`
 command uses the new language in new tabs.
 
+## AI assistants (MCP)
+
+LightTerm includes a small local [MCP](https://modelcontextprotocol.io) server, so Claude Desktop,
+Claude Code and other MCP clients (VS Code, Cursor…) can see your tabs and, if you allow it, work in them.
+It is **off by default**: turn it on in **Settings → AI assistants (MCP)**.
+
+| Access | Tools |
+|---|---|
+| **Read only** | `list_tabs` (tabs, titles, `m` session, active tab), `read_tab` (recent output as plain text), `list_sessions` (saved sessions, never passwords) |
+| **Full** | also `send_input` (types into a tab and returns the output that follows, special keys such as `ctrl_c` included) and `open_tab` (shell or saved session) |
+
+**Setup.** The settings page has buttons that copy the ready-made configuration:
+
+- **Claude Code**: `claude mcp add --scope user lightterm -- "C:\path\LightTerm.exe" --mcp`
+- **Claude Desktop** (`claude_desktop_config.json`):
+  `{ "mcpServers": { "lightterm": { "command": "C:\\path\\LightTerm.exe", "args": ["--mcp"] } } }`
+- **Other clients (HTTP)**: `http://127.0.0.1:47823/mcp` with the header `Authorization: Bearer <token>`
+
+`LightTerm.exe --mcp` opens no window: it forwards the client's messages to the LightTerm that is already
+open, reading port and token from `LightTerm-data\mcp.json`, so there is no token to copy.
+
+**Security.**
+- Listens only on `127.0.0.1`, wants a secret token (new one with **New token**) and refuses requests
+  from web pages (`Origin` and `Host` checks)
+- The password vault is never reachable: no tool reads it
+- Everything the assistant types appears in the tab, like your own typing, with a notice
+- In **Full** mode an assistant can do whatever you can do in that session: use **Read only** on
+  production systems
+
 ## Shortcuts
 
 | Keys | Action |
