@@ -27,7 +27,7 @@ export const DEFAULTS = {
   defaultProfile: 'linux',
   transfer: { dir: '' }, // vuoto = cartella Download di Windows
   // server MCP locale per gli assistenti AI: 'off' | 'read' (solo lettura) | 'full' (anche scrittura nelle schede)
-  mcp: { mode: 'off', port: 47823 },
+  mcp: { mode: 'off', port: 47823, client: 'claude-code' }, // client: per quale assistente mostrare la configurazione
   log: {
     dir: '', // vuoto = Documenti\LightTerm\Log
     format: 'text', // 'text' = come a schermo, 'raw' = con codici colore ANSI

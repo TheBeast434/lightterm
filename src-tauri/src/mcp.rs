@@ -724,7 +724,9 @@ fn open_tab<R: Runtime>(app: &AppHandle<R>, args: &Value) -> Result<String, Stri
     let start = Instant::now();
     while start.elapsed() < Duration::from_secs(10) {
         std::thread::sleep(Duration::from_millis(100));
-        if let Some(id) = taps().keys().copied().find(|id| *id > before) {
+        // id letto prima dell'`if`: il lock di TAPS deve essere già rilasciato quando lo si riprende sotto
+        let opened = taps().keys().copied().find(|id| *id > before);
+        if let Some(id) = opened {
             std::thread::sleep(Duration::from_millis(700)); // prompt / prime righe
             let raw = taps().get(&id).map(|t| t.raw.clone()).unwrap_or_default();
             return Ok(format!("Opened tab {id}.\n{}", last_lines(&plain_text(&raw), 30)));

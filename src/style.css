@@ -188,6 +188,16 @@ textarea { font-family: 'JetBrains Mono', monospace; font-size: 12px; resize: ve
   overflow: hidden;
   text-overflow: ellipsis;
 }
+#mcp-snippet {
+  margin: 0;
+  padding: 10px;
+  background: var(--bg);
+  border-radius: 5px;
+  font: 12px 'JetBrains Mono', monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+}
 #scan-fonts, .actions button {
   padding: 6px 12px;
   border-radius: 5px;

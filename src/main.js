@@ -1668,6 +1668,7 @@ function openSettings() {
   $('#s-scrollback').value = settings.scrollback;
   $('#s-mcp-mode').value = settings.mcp.mode;
   $('#s-mcp-port').value = settings.mcp.port;
+  $('#s-mcp-client').value = settings.mcp.client || 'claude-code';
   renderMcpStatus();
   renderSavedSessions();
   renderAbout();
@@ -1784,25 +1785,47 @@ async function renderMcpStatus() {
   const el = $('#mcp-status');
   el.textContent = !mcpInfo || mcpInfo.mode === 'off' ? tr('set.mcpStatusOff')
     : mcpInfo.running ? tr('set.mcpStatusOn', { url: mcpInfo.url }) : tr('set.mcpError', { error: mcpInfo.error || '?' });
+  renderMcpSnippet();
 }
 
-const winPath = (p) => p || 'C:\\path\\LightTerm.exe';
-$('#s-mcp-code').onclick = () => {
-  copyText(`claude mcp add --scope user lightterm -- "${winPath(mcpInfo?.exe)}" --mcp`);
-  toast(tr('set.mcpCopied'));
-};
-$('#s-mcp-desktop').onclick = () => {
-  copyText(JSON.stringify({ mcpServers: { lightterm: { command: winPath(mcpInfo?.exe), args: ['--mcp'] } } }, null, 2));
-  toast(tr('set.mcpCopied'));
-};
-$('#s-mcp-http').onclick = () => {
-  if (!mcpInfo?.token) { toast(tr('set.mcpStatusOff')); return; }
-  copyText(JSON.stringify({ lightterm: { type: 'http', url: mcpInfo.url, headers: { Authorization: `Bearer ${mcpInfo.token}` } } }, null, 2));
+/**
+ * Configurazione pronta per ogni client MCP. Tutti avviano "LightTerm.exe --mcp" (stdio standard),
+ * cambia solo dove e in che formato va scritto; "http" è per i client che si collegano a un URL.
+ */
+function mcpSnippet(client, reveal) {
+  const exe = mcpInfo?.exe || 'C:\\path\\LightTerm.exe';
+  const json = (o) => JSON.stringify(o, null, 2);
+  const std = { command: exe, args: ['--mcp'] };
+  const file = (f) => tr('set.mcpWhereFile', { file: f });
+  switch (client) {
+    case 'claude-code': return { where: tr('set.mcpWhereRun'), text: `claude mcp add --scope user lightterm -- "${exe}" --mcp` };
+    case 'claude-desktop': return { where: file('%APPDATA%\\Claude\\claude_desktop_config.json'), text: json({ mcpServers: { lightterm: std } }) };
+    case 'codex': return { where: tr('set.mcpWhereRun'), text: `codex mcp add lightterm -- "${exe}" --mcp` };
+    case 'cursor': return { where: file('%USERPROFILE%\\.cursor\\mcp.json'), text: json({ mcpServers: { lightterm: std } }) };
+    case 'vscode': return { where: file('%USERPROFILE%\\.copilot\\mcp-config.json'), text: json({ mcpServers: { lightterm: { type: 'stdio', ...std, tools: ['*'] } } }) };
+    case 'gemini': return { where: file('%USERPROFILE%\\.gemini\\settings.json'), text: json({ mcpServers: { lightterm: std } }) };
+    case 'http': {
+      const token = mcpInfo?.token ? (reveal ? mcpInfo.token : '••••••••') : '<token>';
+      return { where: tr('set.mcpWhereHttp'), text: json({ lightterm: { type: 'http', url: mcpInfo?.url || 'http://127.0.0.1:47823/mcp', headers: { Authorization: `Bearer ${token}` } } }) };
+    }
+    default: return { where: tr('set.mcpWhereStdio'), text: json({ mcpServers: { lightterm: std } }) };
+  }
+}
+
+function renderMcpSnippet() {
+  const s = mcpSnippet($('#s-mcp-client').value, false);
+  $('#mcp-where').textContent = s.where;
+  $('#mcp-snippet').textContent = s.text;
+}
+$('#s-mcp-client').onchange = () => { settings.mcp.client = $('#s-mcp-client').value; saveSettings(settings); renderMcpSnippet(); };
+$('#s-mcp-copy').onclick = () => {
+  copyText(mcpSnippet($('#s-mcp-client').value, true).text);
   toast(tr('set.mcpCopied'));
 };
 $('#s-mcp-token').onclick = async () => {
   if (!tauri || !confirm(tr('set.mcpNewTokenAsk'))) return;
   mcpInfo = await tauri.invoke('mcp_new_token');
+  renderMcpSnippet();
   toast(tr('set.mcpTokenDone'));
 };
 

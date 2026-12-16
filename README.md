@@ -157,8 +157,8 @@ command uses the new language in new tabs.
 
 ## AI assistants (MCP)
 
-LightTerm includes a small local [MCP](https://modelcontextprotocol.io) server, so Claude Desktop,
-Claude Code and other MCP clients (VS Code, Cursor…) can see your tabs and, if you allow it, work in them.
+LightTerm includes a small local [MCP](https://modelcontextprotocol.io) server, so Claude, Codex,
+Cursor, VS Code, Gemini CLI and any other MCP client can see your tabs and, if you allow it, work in them.
 It is **off by default**: turn it on in **Settings → AI assistants (MCP)**.
 
 | Access | Tools |
@@ -166,12 +166,19 @@ It is **off by default**: turn it on in **Settings → AI assistants (MCP)**.
 | **Read only** | `list_tabs` (tabs, titles, `m` session, active tab), `read_tab` (recent output as plain text), `list_sessions` (saved sessions, never passwords) |
 | **Full** | also `send_input` (types into a tab and returns the output that follows, special keys such as `ctrl_c` included) and `open_tab` (shell or saved session) |
 
-**Setup.** The settings page has buttons that copy the ready-made configuration:
+**Setup.** Every MCP client starts `LightTerm.exe --mcp`; only the place where you write it changes.
+In the settings choose your client and press **Copy configuration**:
 
-- **Claude Code**: `claude mcp add --scope user lightterm -- "C:\path\LightTerm.exe" --mcp`
-- **Claude Desktop** (`claude_desktop_config.json`):
-  `{ "mcpServers": { "lightterm": { "command": "C:\\path\\LightTerm.exe", "args": ["--mcp"] } } }`
-- **Other clients (HTTP)**: `http://127.0.0.1:47823/mcp` with the header `Authorization: Bearer <token>`
+| Client | Where |
+|---|---|
+| Claude Code | `claude mcp add --scope user lightterm -- "C:\path\LightTerm.exe" --mcp` |
+| Codex | `codex mcp add lightterm -- "C:\path\LightTerm.exe" --mcp` |
+| Claude Desktop | `%APPDATA%\Claude\claude_desktop_config.json` |
+| Cursor | `%USERPROFILE%\.cursor\mcp.json` |
+| VS Code (Copilot) | `%USERPROFILE%\.copilot\mcp-config.json` (with `"type": "stdio"`) |
+| Gemini CLI | `%USERPROFILE%\.gemini\settings.json` |
+| Others (stdio) | `{ "mcpServers": { "lightterm": { "command": "C:\\path\\LightTerm.exe", "args": ["--mcp"] } } }` |
+| Others (HTTP) | `http://127.0.0.1:47823/mcp` with the header `Authorization: Bearer <token>` |
 
 `LightTerm.exe --mcp` opens no window: it forwards the client's messages to the LightTerm that is already
 open, reading port and token from `LightTerm-data\mcp.json`, so there is no token to copy.

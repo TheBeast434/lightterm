@@ -176,10 +176,24 @@
             <label><span data-i18n="set.mcpPort"></span> <input id="s-mcp-port" type="number" min="1024" max="65535"></label>
           </div>
           <p class="hint" id="mcp-status"></p>
+          <div class="row">
+            <label><span data-i18n="set.mcpClient"></span>
+              <select id="s-mcp-client">
+                <option value="claude-code">Claude Code</option>
+                <option value="claude-desktop">Claude Desktop</option>
+                <option value="codex">Codex</option>
+                <option value="cursor">Cursor</option>
+                <option value="vscode">VS Code (Copilot)</option>
+                <option value="gemini">Gemini CLI</option>
+                <option value="stdio" data-i18n="set.mcpOtherStdio"></option>
+                <option value="http" data-i18n="set.mcpOtherHttp"></option>
+              </select>
+            </label>
+          </div>
+          <p class="hint" id="mcp-where"></p>
+          <pre id="mcp-snippet"></pre>
           <div class="row btns">
-            <button type="button" id="s-mcp-code" data-i18n="set.mcpCopyCode"></button>
-            <button type="button" id="s-mcp-desktop" data-i18n="set.mcpCopyDesktop"></button>
-            <button type="button" id="s-mcp-http" data-i18n="set.mcpCopyHttp"></button>
+            <button type="button" id="s-mcp-copy" data-i18n="set.mcpCopy"></button>
             <button type="button" id="s-mcp-token" data-i18n="set.mcpNewToken"></button>
           </div>
           <p class="hint" data-i18n="set.mcpHint"></p>
