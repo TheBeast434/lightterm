@@ -84,6 +84,7 @@ export default {
   'pass.saved': 'Contraseña guardada en el llavero (cifrada)',
   'pass.vaultError': 'Error del llavero: {error}',
   'pass.autofilled': 'Contraseña de "{name}" introducida automáticamente',
+  'pass.aiTyped': 'Contraseña guardada no usada: un asistente de IA ha escrito en esta pestaña. Escríbela tú o abre la sesión en una pestaña nueva',
 
   'rec.error': 'Error de grabación: {error}',
   'rec.started': '● Grabación iniciada: {file}',

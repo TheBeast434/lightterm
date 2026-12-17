@@ -67,6 +67,7 @@ pub fn run() {
             mcp::mcp_configure,
             mcp::mcp_info,
             mcp::mcp_new_token,
+            mcp::mcp_open_result,
             mcp::mcp_tabs_meta
         ])
         .run(tauri::generate_context!())

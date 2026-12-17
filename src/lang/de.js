@@ -84,6 +84,7 @@ export default {
   'pass.saved': 'Passwort im Schlüsselbund gespeichert (verschlüsselt)',
   'pass.vaultError': 'Fehler im Schlüsselbund: {error}',
   'pass.autofilled': 'Passwort für „{name}“ automatisch eingegeben',
+  'pass.aiTyped': 'Gespeichertes Passwort nicht verwendet: Ein KI-Assistent hat in diesem Tab getippt. Selbst eingeben oder die Sitzung in einem neuen Tab öffnen',
 
   'rec.error': 'Aufzeichnungsfehler: {error}',
   'rec.started': '● Aufzeichnung gestartet: {file}',

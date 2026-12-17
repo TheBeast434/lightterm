@@ -380,11 +380,11 @@ function setupAutoLogin(tab) {
     const [tok, cmd, a = '', b = '', c = '', d = '', ...rest] = data.split(';');
     if (!tab.token || tok !== tab.token || !tauri) return true; // ignorato
     if (cmd === 'savepass') {
-      tauri.invoke('vault_set', { name: a, secret: b64decode(b) })
+      tauri.invoke('vault_set', { name: a, secret: b64decode(b), tab: tab.id })
         .then(() => toast(tr('pass.saved')))
-        .catch((e) => toast(tr('pass.vaultError', { error: e })));
+        .catch((e) => toast(e === 'ai-typed' ? tr('pass.aiTyped') : tr('pass.vaultError', { error: e })));
     } else if (cmd === 'delpass') {
-      tauri.invoke('vault_delete', { name: a }).catch(() => {});
+      tauri.invoke('vault_delete', { name: a, tab: tab.id }).catch((e) => { if (e === 'ai-typed') toast(tr('pass.aiTyped')); });
     } else if (cmd === 'autopass') {
       // c = protocollo, d = host (m.sh recenti); senza, si resta sul riconoscimento generico
       const ssh = c === 'ssh' && d;
@@ -423,11 +423,11 @@ function setupAutoLogin(tab) {
       st.passSent = true; // una sola volta: se è sbagliata la scrivi tu, niente blocchi account
       const name = st.name;
       st.name = null;
-      tauri.invoke('vault_get', { name }).then((pw) => {
+      tauri.invoke('vault_get', { name, tab: tab.id }).then((pw) => {
         if (pw == null) return;
         tauri.invoke('pty_write', { id: tab.id, data: `${pw}\r` });
         toast(tr('pass.autofilled', { name }));
-      }).catch(() => {});
+      }).catch((e) => { if (e === 'ai-typed') toast(tr('pass.aiTyped')); });
     } else if (!st.userSent && st.user && st.proto !== 'ssh' && USER_PROMPT.test(line)) {
       st.userSent = true; // telnet: prima chiede l'utente
       tauri.invoke('pty_write', { id: tab.id, data: `${st.user}\r` });
@@ -1832,12 +1832,17 @@ $('#s-mcp-token').onclick = async () => {
 if (tauri) {
   // l'assistente chiede una nuova scheda: profilo (linux, powershell…) o sessione salvata di m
   tauri.listen('mcp-open-tab', async ({ payload }) => {
-    const want = String(payload || '');
+    const { req, profile } = payload || {};
+    const answer = (tab, error) => tauri.invoke('mcp_open_result', { req, tab: tab ?? null, error: error ?? null }).catch(() => {});
+    const want = String(profile || '');
+    // elenco aggiornato: comprende le sessioni create con `m add` dopo l'ultima apertura del menu
+    try { profiles = localizeProfiles(await tauri.invoke('list_profiles')); } catch { /* resta il precedente */ }
     const p = !want ? undefined
       : profiles.find((x) => x.id === want || x.id === `session:${want}`) || profiles.find((x) => x.name.toLowerCase() === want.toLowerCase());
-    if (want && !p) return; // il backend risponde "scheda non aperta"
+    if (want && !p) { answer(null, `unknown profile or session: ${want} (see list_sessions)`); return; }
     const tab = await newTab(p);
     if (tab) activate(tab);
+    if (tab?.id) answer(tab.id); else answer(null, 'the tab did not start');
   });
   // avviso visibile quando l'assistente scrive in una scheda (al massimo uno ogni 10 s per scheda)
   const lastMcpToast = new Map();

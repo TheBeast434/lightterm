@@ -84,6 +84,7 @@ export default {
   'pass.saved': 'Password salvata nel portachiavi (cifrata)',
   'pass.vaultError': 'Errore portachiavi: {error}',
   'pass.autofilled': 'Password di "{name}" inserita automaticamente',
+  'pass.aiTyped': 'Password salvata non usata: in questa scheda ha scritto un assistente AI. Digitala tu, o apri la sessione in una nuova scheda',
 
   'rec.error': 'Errore registrazione: {error}',
   'rec.started': '● Registrazione avviata: {file}',

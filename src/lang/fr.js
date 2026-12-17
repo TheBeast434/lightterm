@@ -84,6 +84,7 @@ export default {
   'pass.saved': 'Mot de passe enregistré dans le trousseau (chiffré)',
   'pass.vaultError': 'Erreur du trousseau : {error}',
   'pass.autofilled': 'Mot de passe de « {name} » saisi automatiquement',
+  'pass.aiTyped': 'Mot de passe enregistré non utilisé : un assistant IA a écrit dans cet onglet. Tapez-le vous-même ou ouvrez la session dans un nouvel onglet',
 
   'rec.error': 'Erreur d’enregistrement : {error}',
   'rec.started': '● Enregistrement démarré : {file}',

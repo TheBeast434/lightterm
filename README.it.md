@@ -187,7 +187,12 @@ porta e token da `LightTerm-data\mcp.json`, quindi non c'è nessun token da copi
 **Sicurezza.**
 - Ascolta solo su `127.0.0.1`, vuole un token segreto (rigenerabile con **Nuovo token**) e rifiuta le
   richieste delle pagine web (controlli su `Origin` e `Host`)
-- Il portachiavi delle password non è mai raggiungibile: nessuno strumento lo legge
+- Nessuno strumento restituisce password, e una scheda in cui l'assistente ha scritto non riceve più
+  le password salvate (conosce il token segreto della scheda e potrebbe rileggerle): digitala tu, o
+  apri la sessione in una nuova scheda
+- L'output e i titoli delle schede arrivano all'assistente marcati come dati non affidabili, e il testo
+  che non vedi (nascosto o cancellato subito) viene scartato; leggi comunque cosa propone prima di
+  lasciarlo scrivere
 - Tutto quello che l'assistente scrive compare nella scheda, come se lo scrivessi tu, con un avviso
 - In modalità **Completo** l'assistente può fare tutto quello che puoi fare tu in quella sessione: sui
   sistemi di produzione usa **Solo lettura**

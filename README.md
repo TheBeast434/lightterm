@@ -186,7 +186,11 @@ open, reading port and token from `LightTerm-data\mcp.json`, so there is no toke
 **Security.**
 - Listens only on `127.0.0.1`, wants a secret token (new one with **New token**) and refuses requests
   from web pages (`Origin` and `Host` checks)
-- The password vault is never reachable: no tool reads it
+- No tool returns passwords, and a tab where the assistant has typed no longer gets saved passwords
+  filled in (the assistant knows that tab's secret token and could otherwise read them back): type the
+  password yourself, or open the session in a new tab
+- Tab output and titles are handed to the assistant marked as untrusted data, and text hidden from you
+  (concealed or immediately erased) is dropped; still, read what it proposes before letting it type
 - Everything the assistant types appears in the tab, like your own typing, with a notice
 - In **Full** mode an assistant can do whatever you can do in that session: use **Read only** on
   production systems

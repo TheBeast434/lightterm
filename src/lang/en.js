@@ -93,6 +93,7 @@ export default {
   'pass.saved': 'Password saved in the keychain (encrypted)',
   'pass.vaultError': 'Keychain error: {error}',
   'pass.autofilled': 'Password for "{name}" filled in automatically',
+  'pass.aiTyped': 'Saved password not used: an AI assistant typed in this tab. Type it yourself, or open the session in a new tab',
 
   // ---- recording
   'rec.error': 'Recording error: {error}',
